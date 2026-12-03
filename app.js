@@ -4,7 +4,7 @@ const RIFT_CONFIG = {
   apkUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases/download/untagged-3b467bb8cca16593290e/Rift-ai-android.apk",
   version: "v1.0.0",
   fileSize: "Android APK",
-  releaseNotesUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases"
+  releaseNotesUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases/download/untagged-3b467bb8cca16593290e/Rift-ai-android.apk"
 };
 
 document.addEventListener("DOMContentLoaded", () => {
