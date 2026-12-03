@@ -1,10 +1,11 @@
 // Rift.ai landing page configuration.
-// Add your official APK URL and release details before publishing.
 const RIFT_CONFIG = {
-  apkUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases/download/untagged-3b467bb8cca16593290e/Rift-ai-android.apk",
+  apkUrl: "https://www.mediafire.com/file/piqc6gd0ephd2ca/Rift.ai.apk/file?dkey=kdn2cpx3d1y&r=313",
+  mediafireUrl: "https://www.mediafire.com/file/piqc6gd0ephd2ca/Rift.ai.apk/file?dkey=kdn2cpx3d1y&r=313",
   version: "v1.0.0",
   fileSize: "Android APK",
-  releaseNotesUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases/download/untagged-3b467bb8cca16593290e/Rift-ai-android.apk"
+  releaseNotesUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases",
+  autoCloseDelayMs: 4500
 };
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -49,32 +50,103 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("app-version").textContent = RIFT_CONFIG.version;
   document.getElementById("app-size").textContent = RIFT_CONFIG.fileSize;
+
   const apk = document.getElementById("apk-download");
-  const targetApkUrl = (RIFT_CONFIG.apkUrl && RIFT_CONFIG.apkUrl.trim()) ? RIFT_CONFIG.apkUrl.trim() : "https://github.com/aaadd3201-byte/rift-ai-android/releases/download/untagged-3b467bb8cca16593290e/Rift-ai-android.apk";
+  const note = document.getElementById("download-note");
+  const statusBox = document.getElementById("in-site-download-status");
+
+  function setStatus(message, isError = false, showManualOpen = false) {
+    if (!statusBox) return;
+    statusBox.hidden = false;
+    statusBox.classList.toggle("is-error", isError);
+    statusBox.innerHTML = `
+      <span class="status-msg"><i data-lucide="${isError ? "alert-circle" : "download"}"></i><span>${message}</span></span>
+      ${showManualOpen ? `<a class="mirror-pill" href="${RIFT_CONFIG.apkUrl}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i> Open MediaFire Window</a>` : ""}
+    `;
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function schedulePopupClose(popupWin) {
+    if (!popupWin) return;
+    setTimeout(() => {
+      try {
+        if (popupWin && !popupWin.closed) {
+          popupWin.close();
+        }
+      } catch (_e) {}
+    }, RIFT_CONFIG.autoCloseDelayMs);
+  }
+
   if (apk) {
-    apk.setAttribute("href", targetApkUrl);
-    apk.setAttribute("download", "Rift-ai-android.apk");
+    const url = (RIFT_CONFIG.apkUrl || RIFT_CONFIG.mediafireUrl || "").trim();
+    apk.href = url;
+    apk.setAttribute("target", "_blank");
+    apk.setAttribute("rel", "noopener");
+    apk.removeAttribute("download");
     apk.removeAttribute("aria-disabled");
-    apk.addEventListener("click", function(e) {
-      // Ensure click is never blocked by overlays or parent handlers
-      e.stopPropagation();
-      window.location.assign(targetApkUrl);
+
+    apk.addEventListener("click", (event) => {
+      const targetUrl = (RIFT_CONFIG.apkUrl || RIFT_CONFIG.mediafireUrl || "").trim();
+      if (!targetUrl) return;
+
+      event.preventDefault();
+      window.focus();
+
+      let popupWin = null;
+      try {
+        popupWin = window.open(targetUrl, "_blank", "noopener");
+      } catch (_err) {
+        popupWin = null;
+      }
+
+      if (popupWin) {
+        try { popupWin.blur(); } catch (_e) {}
+        window.focus();
+        setStatus("Opened MediaFire in another window/tab while keeping you on Rift.ai. It will automatically attempt to close once download starts.", false, false);
+        schedulePopupClose(popupWin);
+
+        const onVisOrBlur = () => {
+          setTimeout(() => {
+            try {
+              if (popupWin && !popupWin.closed) {
+                popupWin.close();
+                setStatus("Download started and the MediaFire window was closed automatically.", false, false);
+              }
+            } catch (_e) {}
+          }, 1200);
+          window.removeEventListener("blur", onVisOrBlur);
+          document.removeEventListener("visibilitychange", onVisOrBlur);
+        };
+        window.addEventListener("blur", onVisOrBlur, { once: true });
+        document.addEventListener("visibilitychange", onVisOrBlur, { once: true });
+      } else {
+        const tempLink = document.createElement("a");
+        tempLink.href = targetUrl;
+        tempLink.target = "_blank";
+        tempLink.rel = "noopener noreferrer";
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        tempLink.remove();
+        window.focus();
+        setStatus("Your browser blocked scripted window closing or popups. Use the button if MediaFire didn't open.", true, true);
+      }
     });
   }
+
+  if (note) {
+    note.textContent = "Opens MediaFire in another window, keeps you on Rift.ai, and auto-closes the MediaFire window after download starts.";
+  }
+
   const release = document.getElementById("release-notes");
-  if (release) {
-    release.setAttribute("href", (RIFT_CONFIG.releaseNotesUrl && RIFT_CONFIG.releaseNotesUrl.trim()) ? RIFT_CONFIG.releaseNotesUrl.trim() : "https://github.com/aaadd3201-byte/rift-ai-android/releases");
+  if (release && RIFT_CONFIG.releaseNotesUrl.trim()) {
+    release.href = RIFT_CONFIG.releaseNotesUrl.trim();
   }
 
   document.getElementById("year").textContent = new Date().getFullYear();
-  const revealEls = [...document.querySelectorAll(".reveal")];
-  revealEls.forEach(el => el.classList.add("is-visible"));
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (entry.isIntersecting) {entry.target.classList.add("is-visible");observer.unobserve(entry.target);}
-    }), {threshold: 0.01});
-    revealEls.forEach(el => observer.observe(el));
-  }
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) {entry.target.classList.add("is-visible");observer.unobserve(entry.target);}
+  }), {threshold:.12});
+  document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
 
   const backTop = document.querySelector(".back-top");
   window.addEventListener("scroll", () => backTop.classList.toggle("visible", window.scrollY > 650), {passive:true});
