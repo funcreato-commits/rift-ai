@@ -1,11 +1,10 @@
 // Rift.ai landing page configuration.
 const RIFT_CONFIG = {
-  apkUrl: "https://www.mediafire.com/file/piqc6gd0ephd2ca/Rift.ai.apk/file?dkey=kdn2cpx3d1y&r=313",
   mediafireUrl: "https://www.mediafire.com/file/piqc6gd0ephd2ca/Rift.ai.apk/file?dkey=kdn2cpx3d1y&r=313",
+  apkUrl: "./assets/Rift.ai.apk",
   version: "v1.0.0",
   fileSize: "Android APK",
-  releaseNotesUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases",
-  autoCloseDelayMs: 4500
+  releaseNotesUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases"
 };
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -55,86 +54,98 @@ document.addEventListener("DOMContentLoaded", () => {
   const note = document.getElementById("download-note");
   const statusBox = document.getElementById("in-site-download-status");
 
-  function setStatus(message, isError = false, showManualOpen = false) {
+  function setStatus(message, isError = false, showManualBtn = false) {
     if (!statusBox) return;
     statusBox.hidden = false;
     statusBox.classList.toggle("is-error", isError);
     statusBox.innerHTML = `
       <span class="status-msg"><i data-lucide="${isError ? "alert-circle" : "download"}"></i><span>${message}</span></span>
-      ${showManualOpen ? `<a class="mirror-pill" href="${RIFT_CONFIG.apkUrl}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i> Open MediaFire Window</a>` : ""}
+      ${showManualBtn ? `<a class="mirror-pill" href="${RIFT_CONFIG.mediafireUrl}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i> MediaFire Link</a>` : ""}
     `;
     if (window.lucide) lucide.createIcons();
   }
 
-  function schedulePopupClose(popupWin) {
-    if (!popupWin) return;
-    setTimeout(() => {
-      try {
-        if (popupWin && !popupWin.closed) {
-          popupWin.close();
-        }
-      } catch (_e) {}
-    }, RIFT_CONFIG.autoCloseDelayMs);
+  function triggerFileDownload(url, filename = "Rift.ai.apk") {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function openMediaFireInBackgroundWindow(mediafireUrl) {
+    if (!mediafireUrl) return null;
+    try {
+      const mfWin = window.open(mediafireUrl, "_blank", "noopener");
+      if (mfWin) {
+        try { mfWin.blur(); } catch (_e) {}
+        try { window.focus(); } catch (_e) {}
+      }
+      return mfWin;
+    } catch (_err) {
+      return null;
+    }
   }
 
   if (apk) {
-    const url = (RIFT_CONFIG.apkUrl || RIFT_CONFIG.mediafireUrl || "").trim();
-    apk.href = url;
-    apk.setAttribute("target", "_blank");
-    apk.setAttribute("rel", "noopener");
+    apk.setAttribute("href", "#download");
+    apk.removeAttribute("target");
     apk.removeAttribute("download");
     apk.removeAttribute("aria-disabled");
 
-    apk.addEventListener("click", (event) => {
-      const targetUrl = (RIFT_CONFIG.apkUrl || RIFT_CONFIG.mediafireUrl || "").trim();
-      if (!targetUrl) return;
-
+    apk.addEventListener("click", async (event) => {
       event.preventDefault();
-      window.focus();
+      try { window.focus(); } catch (_e) {}
 
-      let popupWin = null;
-      try {
-        popupWin = window.open(targetUrl, "_blank", "noopener");
-      } catch (_err) {
-        popupWin = null;
+      const localUrl = (RIFT_CONFIG.apkUrl || "").trim();
+      const mfUrl = (RIFT_CONFIG.mediafireUrl || "").trim();
+      let downloadedDirectly = false;
+
+      if (localUrl) {
+        try {
+          const res = await fetch(localUrl, { cache: "no-store" });
+          if (res.ok) {
+            const blob = await res.blob();
+            if (blob && blob.size > 0) {
+              const blobUrl = URL.createObjectURL(blob);
+              triggerFileDownload(blobUrl, "Rift.ai.apk");
+              setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+              downloadedDirectly = true;
+            }
+          }
+        } catch (_err) {
+          downloadedDirectly = false;
+        }
       }
 
-      if (popupWin) {
-        try { popupWin.blur(); } catch (_e) {}
-        window.focus();
-        setStatus("Opened MediaFire in another window/tab while keeping you on Rift.ai. It will automatically attempt to close once download starts.", false, false);
-        schedulePopupClose(popupWin);
+      if (!downloadedDirectly && localUrl) {
+        triggerFileDownload(localUrl, "Rift.ai.apk");
+      }
 
-        const onVisOrBlur = () => {
-          setTimeout(() => {
-            try {
-              if (popupWin && !popupWin.closed) {
-                popupWin.close();
-                setStatus("Download started and the MediaFire window was closed automatically.", false, false);
-              }
-            } catch (_e) {}
-          }, 1200);
-          window.removeEventListener("blur", onVisOrBlur);
-          document.removeEventListener("visibilitychange", onVisOrBlur);
-        };
-        window.addEventListener("blur", onVisOrBlur, { once: true });
-        document.addEventListener("visibilitychange", onVisOrBlur, { once: true });
+      const mfWin = openMediaFireInBackgroundWindow(mfUrl);
+
+      if (downloadedDirectly) {
+        setStatus(
+          "Rift.ai.apk download started automatically on this site, and MediaFire opened in another window while you stay on Rift.ai.",
+          false,
+          false
+        );
       } else {
-        const tempLink = document.createElement("a");
-        tempLink.href = targetUrl;
-        tempLink.target = "_blank";
-        tempLink.rel = "noopener noreferrer";
-        document.body.appendChild(tempLink);
-        tempLink.click();
-        tempLink.remove();
-        window.focus();
-        setStatus("Your browser blocked scripted window closing or popups. Use the button if MediaFire didn't open.", true, true);
+        setStatus(
+          mfWin
+            ? "MediaFire opened in another window while you stay on Rift.ai. Place Rift.ai.apk in assets/Rift.ai.apk for automatic on-site file download too."
+            : "You stay on Rift.ai. If your browser blocked the other window, use the MediaFire button.",
+          true,
+          Boolean(mfUrl)
+        );
       }
     });
   }
 
   if (note) {
-    note.textContent = "Opens MediaFire in another window, keeps you on Rift.ai, and auto-closes the MediaFire window after download starts.";
+    note.textContent = "Stays on Rift.ai, triggers automatic download, and opens MediaFire in another window.";
   }
 
   const release = document.getElementById("release-notes");
