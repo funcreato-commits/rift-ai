@@ -1,6 +1,6 @@
 // Rift.ai landing page configuration.
 const RIFT_CONFIG = {
-  mediafireUrl: "https://download1472.mediafire.com/km990txxamggdjKFXShSfEYxumCyJ8uCvVRY0vSuEsuORrxJK6UYaiMIpu4WC0JotLQ8HtVBIvO5ISpznvYY1wzrKr6zs16JJ8KTde5GLVuplFp0BgRxbSjqyYNdmq7Zx7vXcu7fr0eixrqzPtzg0kngOkq-Ewki9rxp_ukcN7pGNuHg/sqoa5h828ikfpdb/Rift.ai.apk",
+  mediafireUrl: "https://download1472.nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnumCyJ8uCvVRY0vSuEsuORrxJK6UYaiMIpu4WC0JotLQ8HtVBIvO5ISpznvYY1wzrKr6zs16JJ8KTde5GLVuplFp0BgRxbSjqyYNdmq7Zx7vXcu7fr0eixrqzPtzg0kngOkq-Ewki9rxp_ukcN7pGNuHg/sqoa5h828ikfpdb/Rift.ai.apk",
   apkUrl: "./assets/Rift.ai.apk",
   version: "v1.0.0",
   fileSize: "Android APK",
