@@ -1,10 +1,10 @@
 // Rift.ai landing page configuration.
 const RIFT_CONFIG = {
-  mediafireUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases/download/untagged-8338e6565184adb047c0/Rift.ai.apk",
+  mediafireUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases/download/untagged-f093700d207e6b9f932b/Rift.ai.apk",
   apkUrl: "./assets/Rift.ai.apk",
   version: "v1.0.0",
   fileSize: "Android APK",
-  releaseNotesUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases/download/untagged-8338e6565184adb047c0/Rift.ai.apk"
+  releaseNotesUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases/download/untagged-f093700d207e6b9f932b/Rift.ai.apk"
 };
 
 document.addEventListener("DOMContentLoaded", () => {
