@@ -1,6 +1,6 @@
 // Rift.ai landing page configuration.
 const RIFT_CONFIG = {
-  mediafireUrl: "hhhhhhhhhhhhhhhhhh",
+  mediafireUrl: "",
   apkUrl: "./assets/Rift.ai.apk",
   version: "v1.0.0",
   fileSize: "Android APK",
