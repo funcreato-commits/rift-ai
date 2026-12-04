@@ -1,10 +1,10 @@
 // Rift.ai landing page configuration.
 const RIFT_CONFIG = {
-  mediafireUrl: "https://download1472.mediafire.com/i8755cfqs8qgrfFCkrGPz0mG7O-Ee8Dbv4-Zo4FMw8jXqlLZ9LAutlRPMO8tJMa48QZaDmxjRQXV0BiOtIxpIn0nwIBpvUr3v-UXL5QMYQlafXBT3hWIhQ2OZzxMfNcATkFTAOw0BASLi7K-to77TrpZLZpkUY0K1F5t1D6uGn9t_Q_G/sqoa5h828ikfpdb/Rift.ai.apk",
+  mediafireUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases/download/untagged-8338e6565184adb047c0/Rift.ai.apk",
   apkUrl: "./assets/Rift.ai.apk",
   version: "v1.0.0",
   fileSize: "Android APK",
-  releaseNotesUrl: "https://download1472.mediafire.com/i8755cfqs8qgrfFCkrGPz0mG7O-Ee8Dbv4-Zo4FMw8jXqlLZ9LAutlRPMO8tJMa48QZaDmxjRQXV0BiOtIxpIn0nwIBpvUr3v-UXL5QMYQlafXBT3hWIhQ2OZzxMfNcATkFTAOw0BASLi7K-to77TrpZLZpkUY0K1F5t1D6uGn9t_Q_G/sqoa5h828ikfpdb/Rift.ai.apk"
+  releaseNotesUrl: "https://github.com/aaadd3201-byte/rift-ai-android/releases/download/untagged-8338e6565184adb047c0/Rift.ai.apk"
 };
 
 document.addEventListener("DOMContentLoaded", () => {
